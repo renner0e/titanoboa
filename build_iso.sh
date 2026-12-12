@@ -2,7 +2,7 @@
 
 { export PS4='+( ${BASH_SOURCE}:${LINENO} ): ${FUNCNAME[0]:+${FUNCNAME[0]}(): }'; } 2>/dev/null
 
-dnf install -y squashfs-tools xorriso yq mtools dosfstools
+dnf install -y squashfs-tools xorriso yq mtools dosfstools policycoreutils
 
 mkdir -p \
     /work \
@@ -11,6 +11,8 @@ mkdir -p \
     /work/iso-root/images/pxeboot \
     /work/iso-root/LiveOS
 cd /work || exit 1
+
+restorecon -R /rootfs
 
 # Create the squashfs image of the container image
 mksquashfs /rootfs /work/iso-root/LiveOS/squashfs.img -all-root -noappend -e sysroot -e ostree -comp zstd -Xcompression-level 19
