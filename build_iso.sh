@@ -2,7 +2,16 @@
 
 { export PS4='+( ${BASH_SOURCE}:${LINENO} ): ${FUNCNAME[0]:+${FUNCNAME[0]}(): }'; } 2>/dev/null
 
-dnf install -y squashfs-tools xorriso yq mtools dosfstools
+PACKAGES=(
+  policycoreutils # sefiles
+  squashfs-tools
+  xorriso
+  yq
+  mtools
+  dosfstools
+)
+
+dnf install -y "${PACKAGES[@]}"
 
 mkdir -p \
     /work \
@@ -11,6 +20,15 @@ mkdir -p \
     /work/iso-root/images/pxeboot \
     /work/iso-root/LiveOS
 cd /work || exit 1
+
+
+# selinux contexts are missing if we don't do this
+# https://github.com/ublue-os/titanoboa/issues/153
+SELINUX_CONTEXT_FILE=/etc/selinux/targeted/contexts/files/file_contexts
+
+if [[ -f ${SELINUX_CONTEXT_FILE} ]]; then
+  setfiles -F -r /rootfs /rootfs/${SELINUX_CONTEXT_FILE} /rootfs
+fi
 
 # Create the squashfs image of the container image
 mksquashfs /rootfs /work/iso-root/LiveOS/squashfs.img -all-root -noappend -e sysroot -e ostree -comp zstd -Xcompression-level 19
