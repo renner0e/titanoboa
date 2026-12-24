@@ -65,10 +65,10 @@
         fi
 
         sudo podman run --rm -i \
-            --cap-add sys_admin --security-opt label=disable \
+            --cap-add sys_admin --security-opt label=type:unconfined_t \
             -v "$SCRIPT_DIR"/build_iso.sh:/src/build_iso.sh:ro \
-            --mount type=image,source="$TITANOBOA_CTR_IMAGE",dst=/rootfs \
-            -v "$TITANOBOA_OUTPUT_DIR":/output \
+            --mount type=image,source="$TITANOBOA_CTR_IMAGE",dst=/rootfs:Z \
+            -v "$TITANOBOA_OUTPUT_DIR":/output:Z \
             quay.io/fedora/fedora:latest /src/build_iso.sh
     fi
 } >&2
