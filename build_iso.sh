@@ -26,8 +26,8 @@ cd /work || exit 1
 # https://github.com/ublue-os/titanoboa/issues/153
 SELINUX_CONTEXT_FILE=/etc/selinux/targeted/contexts/files/file_contexts
 
-if [[ -f ${SELINUX_CONTEXT_FILE} ]]; then
-  setfiles -F -r /rootfs /rootfs/${SELINUX_CONTEXT_FILE} /rootfs
+if [[ -f /rootfs${SELINUX_CONTEXT_FILE} ]]; then
+  setfiles -F -r /rootfs /rootfs${SELINUX_CONTEXT_FILE} /rootfs
 fi
 
 # Create the squashfs image of the container image
